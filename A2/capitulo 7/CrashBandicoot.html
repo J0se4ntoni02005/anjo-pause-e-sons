@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crash Bandicoot Projection</title>
+    <script src="animacao.js"></script>
+    <script src="colisor.js"></script>
+    <script src="nave.js"></script>
+    <script src="ovni.js"></script>
+    <script src="teclado.js"></script>
+    <script src="tiro.js"></script>
+    <script src="ngin.js"></script>
+    <script src="fundo.js"></script>
+    <script src="spritesheet.js"></script>
+    <script src="anjo.js"></script>
+    <script src="explosao.js"></script>
+</head>
+<body>
+    <canvas id="canvas_inimigos" width="500" height="500"></canvas>
+    <script>
+        var imgNave = new Image();
+        imgNave.src = 'nave.png';
+        imgNave.onload = carregando;
+
+        var imgOvni = new Image();
+        imgOvni.src = 'ovni.png';
+        imgOvni.onload = carregando;
+        
+        var imgAnjo = new Image();
+        imgAnjo.src = 'anjo.png';
+        imgAnjo.onload = carregando;
+
+        var imgNgin = new Image();
+        imgNgin.src = 'ngin.png';
+        imgNgin.onload = carregando;
+
+          var imgEspaco = new Image();
+        imgEspaco.src = 'fundo-espaco.png';
+        imgEspaco.onload = carregando;
+
+        var imgEstrelas = new Image();
+        imgEstrelas.src = 'fundo-estrelas.png';
+        imgEstrelas.onload = carregando;
+
+        var imgNuvens = new Image();
+        imgNuvens.src = 'fundo-nuvens.png';
+        imgNuvens.onload = carregando;
+
+        var imgBoom = new Image();
+        imgBoom.src = 'explosao.png';
+        imgBoom.onload = carregando;
+
+        var SOM_TIRO = new Audio();
+        SOM_TIRO.src = 'tiro.mp3';
+        SOM_TIRO.volume = 0.2
+        SOM_TIRO.load();
+
+        var SOM_EXPLOSAO = new Audio();
+        SOM_EXPLOSAO.src = 'explosao.mp3';
+        SOM_EXPLOSAO.volume = 0.2
+        SOM_EXPLOSAO.load();
+
+        var SOM_ANJO = new Audio();
+        SOM_ANJO.src = 'anjo.mp3';
+        SOM_ANJO.volume = 0.2;
+        SOM_ANJO.load();
+
+        var canvas = document.getElementById('canvas_inimigos');
+        var context = canvas.getContext('2d');
+
+        var teclado = new Teclado(document);
+        var animacao = new Animacao(context);
+
+        var fundo1 = new Fundo(context, imgEspaco);
+        fundo1.velocidade = 60;
+        animacao.novoSprite(fundo1);
+
+         var fundo2 = new Fundo(context, imgEstrelas);
+        fundo2.velocidade = 150;
+        animacao.novoSprite(fundo2);
+
+         var fundo3 = new Fundo(context, imgNuvens);
+        fundo3.velocidade = 500;
+        animacao.novoSprite(fundo3);
+
+        var nave = new Nave(context, teclado, imgNave, imgBoom, imgAnjo);
+        animacao.novoSprite(nave);
+
+        var ngin = new Ngin(context, imgNgin);
+        animacao.novoSprite(ngin);
+
+       
+
+        var colisor = new Colisor();
+        colisor.novoSprite(nave);
+        colisor.novoSprite(ngin);
+        animacao.novoProcessamento(colisor);
+        
+       
+        function ativarTiro(ativar) {
+            if (ativar) {
+            teclado.disparou(ESPACO, function() {
+                nave.atirar();
+            });
+            } else {
+                teclado.disparou(ESPACO, null);
+            }
+        }
+            ativarTiro(true);
+
+
+        //Pausa
+        teclado.disparou(ENTER, pausarJogo);
+
+        function pausarJogo(){
+            if (animacao.ligado) {
+                animacao.desligar();
+                ativarTiro(false);
+
+                context.save();
+                context.fillStyle = 'white';
+                context.strokeStyle = 'black';
+                context.font = '50px sans-serif';
+                context.fillText('PAUSADO', canvas.width / 2 - 110, canvas.height / 2);
+                context.strokeText('PAUSADO', canvas.width / 2 - 110, canvas.height / 2);
+                context.restore();
+            } else {
+                animacao.ligar();
+                ativarTiro(true);
+            }
+        }
+
+        var carregadas = 0;
+        var total = 8;
+
+        function carregando(){
+            carregadas++;
+            if (carregadas == total) iniciar();
+        }
+
+        function iniciar(){
+            nave.x = canvas.width / 2 - 18;
+            nave.y = canvas.height - 50;
+            nave.velocidade = 300;
+            nave.vida = 3;
+            
+            
+            ngin.x = canvas.width / 2 - imgNgin.width / 2;
+            ngin.y = canvas.height /64 - imgNgin.height /64;
+            ngin.velocidade = 2.5;
+            ngin.velocidadeY = 1.5;
+            ngin.velocidadeA = 3.5;
+            ngin.velocidadeB = 4.5;
+            ngin.velocidadeC = 5;
+            ngin.velocidadeD = 6;
+            ngin.vida = 100;
+
+            
+            animacao.ligar();
+            
+            setInterval(novoOvni, 1000);
+            
+        }
+
+        function novoOvni() {
+            var ovni = new Ovni(context, imgOvni, imgBoom);
+            
+            ovni.velocidade =
+            Math.floor( 200 + Math.random() * (1000 - 200 + 100) );
+            
+            ovni.x = 
+            Math.floor(Math. random() * 
+                    (canvas.width - imgOvni.width + 1) );
+            
+                    ovni.y = -imgOvni.height;
+                    
+            animacao.novoSprite(ovni);
+            colisor.novoSprite(ovni);
+        }       
+            
+        
+        
+        </script>
+</body>
+</html>
